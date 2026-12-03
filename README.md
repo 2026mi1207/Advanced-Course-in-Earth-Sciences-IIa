@@ -23,6 +23,9 @@ mkdocs serve
 - `docs/process.md` … 講義の中心となる考え方（過程が残る道具を使う）
 - `docs/day1/`, `docs/day2/` … 各コマの資料
 - `.devcontainer/` … Codespaces 用の受講環境定義
+- `data/raw/` … 配布データ（FlatGeobuf。利用条件は `data/raw/README.md`）
+- `scripts/` … 講義で使うスクリプト（`00_get_dem.sh` で標高データを取得）
+- `tools/` … 講師用（配布データの作成 `prepare_qjrb.sh`、図の作成 `make_figs.py`）
 
 ## ライセンス
 
