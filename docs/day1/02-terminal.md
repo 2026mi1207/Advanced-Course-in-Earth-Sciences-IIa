@@ -182,16 +182,84 @@ cd /workspaces/Advanced-Course-in-Earth-Sciences-IIa   # 絶対パスで戻る
 
 ## 6. ファイルの中身を見る
 
-以降は、リポジトリ直下（`course $`）にいる前提です。
+以降は、リポジトリ直下（`course $`）にいる前提です。中身を見るコマンドは5つあります。どれも **ファイルを書き換えない** ので、安心して試せます。
+
+### cat：全部表示する
+
+`cat`（concatenate＝つなげる）は、ファイルの中身を **最初から最後まで全部** 画面に表示します。
 
 ```bash
-cat practice/README.txt               # 全部表示
-head practice/stations.csv            # 先頭10行
-head -n 3 practice/stations.csv       # 先頭3行
-tail -n 3 practice/stations.csv       # 末尾3行
-wc -l practice/stations.csv           # 行数を数える
-less practice/stations.csv            # ページ送りで見る（q で終了）
+cat practice/README.txt
 ```
+
+```text
+これは「はじめてのターミナル」の練習用フォルダです。
+中のファイルは自由に見たり、コピーしたりして構いません。
+壊してしまっても、リポジトリから取り直せば元に戻ります。
+地点の座標・標高は練習用の概数です（正式な値ではありません）。
+```
+
+複数のファイルを並べると、続けて表示します（名前の由来は「つなげる」）。
+
+### head：先頭だけ表示する
+
+`head`（頭）は、ファイルの **先頭の10行** だけを表示します。`-n 数字` で行数を変えられます。
+
+```bash
+head -n 3 practice/stations.csv
+```
+
+```text
+name,pref,lon,lat,elev_m
+岡山,岡山県,133.917,34.660,3
+倉敷,岡山県,133.766,34.585,4
+```
+
+CSV（カンマ区切りの表）なら、1行目が **見出し**（列の名前）、2行目からがデータです。
+初めて見るファイルは、まず `head` で「どんな列があるか」を確かめるのが定番です。
+
+### tail：末尾だけ表示する
+
+`tail`（しっぽ）は、`head` の逆で **末尾の10行** を表示します。
+
+```bash
+tail -n 3 practice/stations.csv
+```
+
+```text
+福山,広島県,133.360,34.447,2
+松江,島根県,133.065,35.457,2
+高松,香川県,134.053,34.317,9
+```
+
+### wc：行数を数える
+
+`wc`（word count）は、行数・単語数・文字数を数えます。`-l` を付けると **行数だけ** を表示します。
+
+```bash
+wc -l practice/stations.csv
+```
+
+```text
+11 practice/stations.csv
+```
+
+「11行」なので、見出し1行を除くと **データは10件** だと分かります。
+
+### less：ページ送りで見る
+
+`less` は、長いファイルを **1画面ずつ** 見るためのコマンドです。
+
+```bash
+less practice/stations.csv
+```
+
+| キー | 動き |
+|------|------|
+| `Space` / `↓` | 次へ進む |
+| `b` / `↑` | 前に戻る |
+| `/文字` + `Enter` | その文字を探す |
+| `q` | **終了する**（これを覚えておけば迷子にならない） |
 
 !!! warning "大きなファイルに `cat` を使わない"
     数十万行のファイルを `cat` すると、画面が流れ続けます。止めるには `Ctrl + C` を押します。
@@ -287,6 +355,17 @@ grep 岡山県 practice/stations.csv > mywork/okayama_only.csv
 cat mywork/okayama_only.csv
 ```
 
+パイプ `|` の中で何が起きているかを図にすると、次のようになります。
+
+```mermaid
+flowchart LR
+  F[(stations.csv<br>11行)] --> G["grep 鳥取県<br>（鳥取県の行だけ通す）"]
+  G -- "2行" --> W["wc -l<br>（行数を数える）"]
+  W --> R["2"]
+```
+
+`grep` が取り出した行は、画面には出ずに、そのまま `wc` に流れ込みます。**前のコマンドの出力が、次のコマンドの入力になる** のがパイプです。
+
 `|` でつなぐと、**小さな道具を組み合わせて** 目的の処理ができます。これが CLI の強みです。2日目には、これを GIS データで行います。
 
 !!! danger "`>` は確認なしで上書きする"
@@ -309,10 +388,14 @@ cat mywork/okayama_only.csv
 
 | メッセージ | 意味 | よくある原因 |
 |------------|------|--------------|
-| `command not found` | そんな命令はない | 打ち間違い（`sl`、`gadl` など） |
-| `No such file or directory` | そのファイル・フォルダはない | パスの打ち間違い、今いる場所が違う |
+| `command not found` | そんな命令はない | コマンド名の打ち間違い（`gadl`、`gdla` など） |
+| `No such file or directory` | そのファイル・フォルダはない | ファイル名・パスの打ち間違い、今いる場所が違う |
 | `Permission denied` | 権限がない | 書き込めない場所に書こうとした |
 | `File exists` / `already exists` | すでにある | 同じ名前の出力がある（GDAL なら `--overwrite`） |
+
+??? info "コラム：`ls` を打ち間違えると、機関車が走る？"
+    `ls` を打ち間違えて `sl` と打ってしまうのは、よくあることです。これをネタにした `sl` というジョーク用のコマンドがあり、インストールされた環境で `sl` と打つと、画面を **蒸気機関車（Steam Locomotive）** が走り抜けます（走り終わるまで止められません）。
+    この講義の環境には入っていないので、`sl` と打っても `command not found` になるだけです。
 
 !!! tip "エラーが出たら、まず `pwd` と `ls`"
     `No such file or directory` の原因の多くは、「思っている場所と、今いる場所が違う」ことです。
@@ -331,52 +414,26 @@ cat mywork/okayama_only.csv
 リポジトリ直下（`course $`）から始めます。答えを見る前に、自分で打ってみましょう。
 
 !!! example "問題 1"
-    `practice/stations.csv` には、見出し行を除いて何地点のデータがありますか？
+    `practice/weather/okayama_2025-02.csv` には、見出し行を除いて何日分のデータがありますか？
 
-    ??? note "答え"
-        ```bash
-        wc -l practice/stations.csv
-        ```
-        11行と表示されます。1行目は見出しなので、**10地点** です。
 
 !!! example "問題 2"
     岡山県の地点はいくつありますか？ コマンド1行で数を出してください。
 
-    ??? note "答え"
-        ```bash
-        grep 岡山県 practice/stations.csv | wc -l
-        ```
 
 !!! example "問題 3"
     `mywork/` の中に `backup` フォルダを作り、`practice/weather/` の **1月と2月のファイルだけ** をコピーしてください。
 
-    ??? note "答え"
-        ```bash
-        mkdir mywork/backup
-        cp practice/weather/*-01.csv practice/weather/*-02.csv mywork/backup/
-        ls mywork/backup
-        ```
 
 !!! example "問題 4"
     3か月分の気象データ（`practice/weather/` の3ファイル）を、見出し行を除いて1つのファイル `mywork/all_rows.csv` にまとめてください。
     （ヒント：`cat` は複数のファイルを続けて表示できます。`grep -v 文字` は「その文字を含まない行」を取り出します。）
 
-    ??? note "答え"
-        ```bash
-        cat practice/weather/*.csv | grep -v date > mywork/all_rows.csv
-        wc -l mywork/all_rows.csv
-        ```
-        15行（5日 × 3か月）になれば正解です。
 
 !!! example "問題 5"
     ここまでに自分が打ったコマンドを、`mywork/my_history.txt` に保存してください。
 
-    ??? note "答え"
-        ```bash
-        history > mywork/my_history.txt
-        cat mywork/my_history.txt
-        ```
-        これが、あなたが今日行った作業の **記録** です。マウス操作では、この記録は残りません。
+答えは [練習問題の答え](02-terminal-answers.md) にあります。**自分で打ってみてから** 確かめましょう。
 
 ## 後片付け
 

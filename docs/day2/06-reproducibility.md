@@ -47,7 +47,7 @@ my-project/
 │   ├── 01_prepare.sh
 │   ├── 02_stats.sh
 │   └── run_all.sh       # これ1本で最初から最後まで
-├── environment.yml      # 環境の定義
+├── environment.yml      # 環境の定義（使ったソフトの一覧）
 └── .gitignore           # data/work, data/output を除外
 ```
 
@@ -65,30 +65,89 @@ my-project/
 
 ### 環境の記録
 
+同じスクリプトでも、**使ったソフトのバージョン** が違うと結果が変わることがあります。そこで、どの環境で実行したかも記録します。
+
+**いちばん簡単な方法**：使った GDAL のバージョンを、結果と一緒に保存する（`scripts/02_stats.sh` の最後でやっていることです）。
+
 ```bash
 gdal --version > data/output/env.txt
+```
+
+**自分の PC で conda を使っている場合**：入れたソフトの一覧を `environment.yml` というファイルに書き出せます。
+
+```bash
 conda env export --from-history > environment.yml
 ```
 
-## 6.3 バージョン管理の考え方
+`environment.yml` の中身は、次のようなテキストです。
 
-Git は「ファイルの変更履歴」を残す道具です。研究では、**手順（スクリプト）の履歴** を残すために使います。
-
-```bash
-git init
-git add README.md scripts/ environment.yml .gitignore
-git commit -m "市町村別標高統計の初版"
-
-# スクリプトを修正したら
-git diff                     # 何を変えたか確認
-git commit -am "リサンプリングを cubic に変更"
-git log --oneline            # 履歴
+```yaml
+name: cligis            # 環境の名前
+channels:
+  - conda-forge         # ソフトの入手先
+dependencies:           # 入れたソフトの一覧
+  - gdal>=3.13
+  - jq
 ```
 
-| Gitに入れるもの | Gitに入れないもの |
-|-----------------|-------------------|
-| スクリプト、README、環境定義 | 大きな元データ（入手方法を README に書く） |
+このファイルを渡された人は、次の1行で **同じ環境を作れます**。
+
+```bash
+conda env create -f environment.yml
+```
+
+!!! note "この講義の Codespace の場合"
+    この講義の Codespace では、`environment.yml` の代わりに `.devcontainer/` フォルダの設定ファイル（`Dockerfile` と `devcontainer.json`）が同じ役割を果たしています。
+    「`ghcr.io/osgeo/gdal:ubuntu-small-3.13.3` という GDAL 入りの環境に、jq と git を追加する」と書いてあり、Codespace を作るたびに、この通りの環境が自動で組み立てられます。
+
+## 6.3 バージョン管理の考え方
+
+**Git**（ギット）は「ファイルの変更履歴」を残す道具です。研究では、**手順（スクリプト）の履歴** を残すために使います。
+
+### Git の記録はどこに残るのか
+
+Git の記録には、**手元** と **GitHub** の2つの置き場所があります。
+
+```mermaid
+flowchart LR
+  W["作業中のファイル<br>（編集する）"] -- "git add<br>git commit" --> L[("手元の履歴<br>（.git フォルダ）")]
+  L -- "git push" --> G[("GitHub 上の履歴<br>（他の人も見られる）")]
+  G -- "git pull" --> L
+```
+
+| 操作 | 何が起きるか | 記録の置き場所 |
+|------|--------------|----------------|
+| `git commit` | 今のファイルの状態を、メッセージ付きで記録する | **手元** の `.git` フォルダ（まだ自分しか見られない） |
+| `git push` | 手元の記録を GitHub に送る | **GitHub**（共同研究者も見られる。PC が壊れても残る） |
+| `git pull` | GitHub の新しい記録を手元に取り込む | 手元 |
+
+`git commit` しただけでは、記録は自分の PC（この講義では自分の Codespace）の中にしかありません。**`git push` して初めて、他の人と共有できる** ようになります。
+
+### 基本の流れ
+
+```bash
+git init                                       # このフォルダで Git を使い始める（最初の1回だけ）
+git add README.md scripts/ .gitignore          # 記録する対象に加える
+git commit -m "市町村別標高統計の初版"          # メッセージ付きで記録する
+
+# スクリプトを修正したら
+git diff                                       # 何を変えたか確認
+git commit -am "リサンプリングを cubic に変更"   # 変更を記録する
+git log --oneline                              # 履歴を一覧する
+```
+
+GitHub に送るには、GitHub 上に自分のリポジトリを作り、`git remote add` で送り先を登録してから `git push` します（7. の演習で扱います）。
+
+GitHub では、コミットの履歴を一覧で見られます。
+
+![GitHub のコミット履歴](../assets/screenshots/github_commits.png){ loading=lazy }
+
+| Git に入れるもの | Git に入れないもの |
+|------------------|--------------------|
+| スクリプト、README、環境の設定 | 大きな元データ（入手方法を README に書く） |
 | 小さな設定ファイル | 中間ファイル・結果（再生成できるから） |
+
+Git に入れないファイルは、`.gitignore` というファイルに書いておきます。この講義のリポジトリでは、`data/work/` と `data/output/` が書かれています。
 
 ## 議論（30分）
 

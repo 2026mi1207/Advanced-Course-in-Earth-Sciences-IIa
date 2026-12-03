@@ -15,20 +15,24 @@
 
 CLIで覚えた GDAL は、そのまま Python や R から使えます。**同じエンジンを、別の入口から触っているだけ** です。
 
+!!! note "Codespace で試せるか"
+    - **Python**：この講義の Codespace には、GDAL の Python 版が入っています。ターミナルで `python3` と打てば、下の例をそのまま試せます
+    - **R**：Codespace には入っていません。自分の PC の R（RStudio など）で試してください（`install.packages("terra")` で準備できます）
+
 === "Python"
 
     ```python
     from osgeo import gdal
     gdal.UseExceptions()
 
-    # CLI の `gdal raster reproject -d EPSG:6673 -r bilinear in.tif out.tif` と同じ
+    # CLI の `gdal raster reproject -d EPSG:6673 -r bilinear --overwrite 入力 出力` と同じ
     # （オプション名のハイフンはアンダースコアに置き換える）
     gdal.Run("raster", "reproject",
-             input="dem.tif", output="dem_6673.tif",
-             output_crs="EPSG:6673", resampling="bilinear")
+             input="data/raw/dem/dem_N34E133.tif", output="data/work/dem_py.tif",
+             output_crs="EPSG:6673", resampling="bilinear", overwrite=True)
 
     # 結果を辞書として受け取る
-    info = gdal.Run("raster", "info", input="dem_6673.tif", stats=True).Output()
+    info = gdal.Run("raster", "info", input="data/work/dem_py.tif", stats=True).Output()
     print(info["bands"][0]["mean"])
     ```
 

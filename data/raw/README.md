@@ -1,0 +1,41 @@
+# data/raw（元データ）
+
+このフォルダのファイルは **読むだけ** にしてください。書き換えたり、消したりしないこと。
+
+## ファイル一覧
+
+| ファイル | 内容 | 地物数 | 主な属性 |
+|----------|------|--------|----------|
+| `okayama_landuse.fgb` | 土地利用（100mメッシュを「流域×市町村×土地利用」ごとに結合） | 6,685 | `basin_id` `city_code` `city_name` `lu_code` `lu_name` `mesh_count` |
+| `okayama_basin.fgb` | 流域界 | 899 | `basin_id` `mesh_count` |
+| `okayama_river.fgb` | 河川（流域ごとの河川の線） | 899 | `river_id` `river_code` `basin_id` `downstream_id` |
+| `okayama_city.fgb` | 市町村（岡山県内の土地利用メッシュを市町村ごとに結合した近似の範囲） | 27 | `city_code` `city_name` `mesh_count` |
+| `dem/dem_*.tif` | 標高（Copernicus DEM GLO-30、約30m） | — | — |
+
+- 形式：FlatGeobuf（`.fgb`）、座標参照系：JGD2011 緯度経度（EPSG:6668）
+- `mesh_count` は含まれる土地利用細分メッシュ（いわゆる100mメッシュ）の数。1メッシュは緯度3秒×経度4.5秒で、岡山付近では約1.06ha。正確な面積は平面直角座標系に変換してから計算する
+- ポリゴンの境界は、座標変換後に形が壊れないよう約0.1mだけ外側に広げている（詳細は加工の手順を参照）
+- `okayama_city.fgb` は流域データの範囲から作った近似です。流域に含まれない沿岸部などは欠けています。正式な行政界が必要な場合は、国土数値情報「行政区域」を使ってください
+- `dem/` はリポジトリに含めていません。`bash scripts/00_get_dem.sh` で取得します
+
+## 出典と利用条件
+
+### okayama_*.fgb
+
+- 出典：岩崎亘典・稲生圭哉・上田紘司「日本全国河川流域・農業的土地利用データベース（QJRBデータセット）」 https://doi.org/10.5281/zenodo.24711556 （`lrs33.sqlite`、岡山県）
+  - 元データ：国土数値情報（土地利用細分メッシュ、流域メッシュ、河川）（国土交通省）
+- 加工者：岩崎亘典（講義用に必要な属性のみを抽出し、メッシュを結合、JGD2011 に変換、FlatGeobuf に変換）
+- 加工の手順：[`tools/prepare_qjrb.sh`](../../tools/prepare_qjrb.sh)
+- 利用条件：国土数値情報の利用規約（**非商用**）に従います。**商用利用はできません。**
+  利用・再配布する場合は、上記の出典と加工者を表示してください。
+- このフォルダのデータは、講義資料の文章（CC BY 4.0）やコード（The Unlicense）とは **別の利用条件** です。
+
+データを使った成果を発表する場合は、次の論文を引用してください。
+
+> 岩崎亘典・稲生圭哉・上田紘司（2022）FOSS4Gを用いた河川流域・農業的土地利用データベースの構築および土地利用算定ツールの開発．GIS-理論と応用，30(1)，1-9．https://doi.org/10.5638/thagis.30.1
+
+### dem/
+
+- 出典：Copernicus DEM GLO-30（© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved）
+- 取得元：AWS Open Data（`copernicus-dem-30m` バケット）
+- 取得の手順：[`scripts/00_get_dem.sh`](../../scripts/00_get_dem.sh)

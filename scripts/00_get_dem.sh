@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Copernicus DEM（GLO-30）から、岡山県周辺の標高タイルを取得する
+#   クラウド上の COG を /vsicurl/ で直接読み、必要な範囲だけを切り出して保存する
+#   （タイル全体はダウンロードしない）
+set -euo pipefail
+
+BASE=${DEM_BASE:-/vsicurl/https://copernicus-dem-30m.s3.amazonaws.com}
+OUT=data/raw/dem
+mkdir -p "$OUT"
+
+# タイル名（北緯 東経）と、そのタイルから切り出す範囲（xmin,ymin,xmax,ymax）
+# 4枚合わせると、流域データ全体（経度133.1〜134.5、緯度34.4〜35.4）を覆う
+TILES="
+N34 E133 133.1,34.4,134.0,35.0
+N34 E134 134.0,34.4,134.5,35.0
+N35 E133 133.1,35.0,134.0,35.4
+N35 E134 134.0,35.0,134.5,35.4
+"
+
+echo "$TILES" | while read -r lat lon bbox; do
+  [ -z "$lat" ] && continue
+  name="Copernicus_DSM_COG_10_${lat}_00_${lon}_00_DEM"
+  echo "取得中: ${lat} ${lon}"
+  gdal raster clip --quiet --overwrite --bbox "$bbox" \
+    "$BASE/${name}/${name}.tif" "$OUT/dem_${lat}${lon}.tif"
+done
+
+ls -l "$OUT"

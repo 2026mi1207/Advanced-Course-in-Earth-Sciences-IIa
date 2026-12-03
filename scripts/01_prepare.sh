@@ -9,17 +9,15 @@ RES=30,30          # 出力解像度 [m]
 
 mkdir -p "$WORK"
 
-# 1. 行政界を平面直角座標系へ
-gdal vector reproject --overwrite -d "$CRS" --output-layer admin \
-  "$RAW/okayama_admin.gpkg" "$WORK/admin_6673.gpkg"
+# 1. 市町村・流域・土地利用を平面直角座標系へ
+for name in city basin landuse; do
+  gdal vector reproject --overwrite -d "$CRS" \
+    "$RAW/okayama_${name}.fgb" "$WORK/${name}_6673.fgb"
+done
 
 # 2. DEMタイルを結合（VRT）して座標変換
 gdal raster mosaic --overwrite "$RAW"/dem/*.tif "$WORK/dem_mosaic.vrt"
 gdal raster reproject --overwrite -d "$CRS" -r bilinear --resolution "$RES" \
   "$WORK/dem_mosaic.vrt" "$WORK/dem_6673.tif"
-
-# 3. 土地利用を1レイヤにまとめて、同時に座標変換
-gdal vector concat --overwrite --mode=single -d "$CRS" --output-layer landuse \
-  "$RAW"/landuse/*.shp "$WORK/landuse_6673.gpkg"
 
 echo "done: $(date '+%F %T')"

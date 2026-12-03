@@ -60,14 +60,17 @@ nav:
   - 授業の基本:
       - はじめに: index.md
       - 過程が残る道具を使う: process.md
+      - GDAL とは: gdal.md
       - 環境構築: setup.md
       - 配布データ: data.md
       - コマンド早見表: cheatsheet.md
   - 1日目 CLIによる空間データ処理の基礎:
       - 1. オリエンテーション: day1/01-orientation.md
       - 2-1. はじめてのターミナル: day1/02-terminal.md
+      - 2-1. 練習問題の答え: day1/02-terminal-answers.md
       - 2-2. データを確かめる: day1/02-basics.md
       - 3. ラスタ・ベクタ処理の基本: day1/03-processing.md
+      - "コラム：Shapefile を扱う": day1/03-shapefile.md
       - 4. ミニ演習: day1/04-exercise.md
   - 2日目 ワークフロー設計と研究応用:
       - 5. コマンドの連結とバッチ処理: day2/05-batch.md

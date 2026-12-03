@@ -3,76 +3,125 @@
 **形式：ハンズオン（約60分）**
 
 [2-1. はじめてのターミナル](02-terminal.md) で覚えた操作を使って、いよいよ GIS データを扱います。
+ここでは **データを加工する前に、中身を確かめる** 方法を身につけます。
 
 ## 2.1 gdal の確認（10分）
-
-[環境構築](../setup.md) の手順で準備した環境を開き、次を実行します。
 
 ```bash
 gdal --version
 ```
 
-`GDAL 3.13.x, released ...` のように表示されればOK。
+`GDAL 3.13.x, released ...` のように表示されればOKです。
 
-!!! info "`gdal` コマンドについて"
-    この講義では、GDAL 3.11 で導入された **統一コマンド `gdal`** を使います。
-    すべての処理が `gdal <対象> <操作>` という同じ形で書けます。
+!!! info "`gdal` コマンドの形"
+    この講義では、GDAL の統一コマンド **`gdal`** を使います（[GDAL とは](../gdal.md)）。すべての処理が同じ形で書けます。
 
     ```text
-    gdal  raster  info     dem.tif
-    gdal  vector  convert  in.shp  out.gpkg
-    ^^^^  ^^^^^^  ^^^^^^^
-    道具   対象     操作
+    gdal  vector  info  data/raw/okayama_city.fgb
+    ^^^^  ^^^^^^  ^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^
+    道具   対象     操作   入力するファイル
     ```
 
-    Web上の解説では `gdalinfo` や `ogr2ogr` などの **従来コマンド** をよく見かけます。中身は同じ GDAL です。読み替えは [コマンド早見表](../cheatsheet.md) を参照してください。
+    - **対象**：`raster`（マス目のデータ）か `vector`（点・線・面のデータ）か
+    - **操作**：`info`（調べる）、`convert`（変換する）、`clip`（切り出す）など
+
+    [2-1](02-terminal.md) で学んだ「命令・オプション・対象」と同じ形です。命令の部分が `gdal vector info` と3語になっているだけです。
 
 ## 2.2 gdal のヘルプを読む（5分）
 
 ```bash
 gdal --help                 # 対象（raster / vector …）の一覧
-gdal raster --help          # raster でできる操作の一覧
-gdal raster clip --help     # clip のオプション
+gdal vector --help          # vector でできる操作の一覧
+gdal vector info --help     # info のオプション
 ```
 
-`[OPTIONS]` は省略可能、`<INPUT>` は必須、`[required]` と書かれたオプションも必須、という読み方を覚えれば十分です。
+ヘルプの読み方は次のとおりです。
+
+| 表記 | 意味 |
+|------|------|
+| `[OPTIONS]` | 省略してよい |
+| `<INPUT>` | 必ず書く |
+| `[required]` | このオプションは必ず書く |
+| `[may be repeated]` | 何回でも書ける |
+
+!!! tip "`Tab` はここでも使える"
+    `gdal vector i` まで打って `Tab` を2回押すと、`info` などの候補が出ます。オプションも `--` まで打って `Tab` を2回押すと一覧が出ます。
 
 ## 2.3 データの確認（30分）
-
-処理の前に、**データが何者かを確かめる** のが最初の一歩です。
 
 ### ベクタ：gdal vector info
 
 ```bash
-gdal vector info --summary data/raw/okayama_admin.gpkg      # レイヤ一覧
-gdal vector info data/raw/okayama_admin.gpkg                # 概要
-gdal vector info --limit 3 data/raw/okayama_admin.gpkg      # 先頭3件の中身
+gdal vector info data/raw/okayama_city.fgb
 ```
 
-読み取るポイント：
+```text
+Layer name: city
+Geometry: Multi Polygon
+Feature Count: 27
+Extent: (133.266249, 34.463332) - (134.412501, 35.352501)
+Layer Coordinate Reference System:
+  - name: JGD2024
+  - ID: EPSG:6668
+  ...
+city_code: String (0.0)
+city_name: String (0.0)
+mesh_count: Integer (0.0)
+```
 
-- [ ] Geometry（Point / LineString / Polygon）
-- [ ] Feature Count（地物数）
-- [ ] 座標参照系（`ID: EPSG:....`）
-- [ ] Extent（範囲）
-- [ ] 属性の名前と型
+出力は長いですが、見るところは決まっています。
+
+| 項目 | 意味 | この例では |
+|------|------|------------|
+| `Layer name` | レイヤ（データの入れ物）の名前 | `city` |
+| `Geometry` | 図形の種類（Point＝点 / LineString＝線 / Polygon＝面） | 面（Multi Polygon＝複数の面の組） |
+| `Feature Count` | **地物**（1つ1つの図形とその属性）の数 | 27（市町村が27） |
+| `Extent` | データの範囲（左下と右上の座標） | 経度 133.27〜134.41、緯度 34.46〜35.35 |
+| `ID: EPSG:....` | **座標参照系**（座標が何を表すか）の番号 | EPSG:6668（JGD2011 緯度経度） |
+| 最後の数行 | **属性**（表の列）の名前と型 | `city_name` は文字列（String） |
+
+中身（1件目の地物）を見るには、`--limit` で件数を指定します。
+
+```bash
+gdal vector info --limit 1 data/raw/okayama_city.fgb
+```
+
+```text
+OGRFeature(city):0
+  city_code (String) = 33212
+  city_name (String) = 瀬戸内市
+  mesh_count (Integer) = 7443
+  MULTIPOLYGON (((134.053749 34.6583333356293, ...
+```
+
+最後の `MULTIPOLYGON (((...)))` が図形の座標です。経度・緯度の組がずらっと並んでいます。
 
 ### ラスタ：gdal raster info
 
+まず標高データを取得していない人は、取得しておきます（[配布データ](../data.md)）。
+
 ```bash
-gdal raster info data/raw/dem/dem_01.tif
-gdal raster info --stats data/raw/dem/dem_01.tif      # 最小・最大・平均・標準偏差
+bash scripts/00_get_dem.sh
 ```
 
-読み取るポイント：
+```bash
+gdal raster info data/raw/dem/dem_N34E133.tif
+gdal raster info --stats data/raw/dem/dem_N34E133.tif      # 最小・最大・平均・標準偏差も計算
+```
 
-- [ ] Size（列数・行数）
-- [ ] Pixel Size（解像度）
-- [ ] Coordinate System
-- [ ] Band の型（Byte / Int16 / Float32）と NoData Value
+| 項目 | 意味 |
+|------|------|
+| `Size is 列数, 行数` | マス目（**画素**、ピクセル）の数 |
+| `Pixel Size` | 1画素の大きさ（**解像度**）。緯度経度のデータなら単位は「度」 |
+| `Coordinate Reference System` | 座標参照系 |
+| `Band 1 ... Type=Float32` | 値の型（Float32＝小数） |
+| `NoData Value` | 「データなし」を表す値 |
+| `STATISTICS_MINIMUM` など | 最小値・最大値・平均値・標準偏差（`--stats` を付けたとき） |
 
 !!! example "やってみよう"
-    `okayama_admin.gpkg` の座標参照系の EPSG コードと、市町村数を答えてください。
+    1. `okayama_city.fgb` の座標参照系の EPSG コードと、市町村の数を答えてください。
+    2. `okayama_landuse.fgb` には、どんな属性（列）がありますか？ 1件目の地物の土地利用は何ですか？
+    3. `dem_N34E133.tif` の標高の最大値は何mですか？
 
 !!! note "JGD2011 と JGD2024"
     最近の GDAL/PROJ では、`EPSG:6668` や `EPSG:6673` の名称が **JGD2024** と表示されます。
@@ -82,15 +131,23 @@ gdal raster info --stats data/raw/dem/dem_01.tif      # 最小・最大・平均
 
 | 形式 | 種類 | 特徴 | この講義での扱い |
 |------|------|------|------------------|
-| Shapefile (.shp) | ベクタ | 古くからの標準。複数ファイル1組、属性名10文字制限、2GB上限 | 読むだけ |
-| GeoPackage (.gpkg) | ベクタ・ラスタ | 1ファイル、SQLite ベース、OGC標準 | **ベクタの保存はこれ** |
-| GeoJSON (.geojson) | ベクタ | テキスト、Web向き、緯度経度が基本 | 小さいデータの受け渡し |
-| CSV (.csv) | 表 | 緯度経度の列があれば点にできる | 観測点データ |
-| GeoTIFF (.tif) | ラスタ | ラスタの標準 | **ラスタの保存はこれ** |
+| **FlatGeobuf (.fgb)** | ベクタ | 1ファイル、読み書きが速い、空間索引入り、クラウドから部分読みできる | **ベクタはこれに統一** |
+| GeoPackage (.gpkg) | ベクタ・ラスタ | 1ファイルに複数のレイヤを入れられる、SQLite ベース、OGC 標準 | QGIS でよく使う |
+| Shapefile (.shp) | ベクタ | 古くからの標準。複数ファイルで1組、属性名10文字まで、2GB 上限 | [別のコラム](03-shapefile.md) で扱う |
+| GeoJSON (.geojson) | ベクタ | テキスト、Web 向き、ファイルが大きくなりやすい | 小さなデータの受け渡し |
+| CSV (.csv) | 表 | 緯度経度の列があれば点にできる | 集計結果の出力 |
+| GeoTIFF (.tif) | ラスタ | ラスタの標準 | **ラスタはこれ** |
 | COG (.tif) | ラスタ | クラウドから部分読みできる GeoTIFF | 配布・公開用 |
-| VRT (.vrt) | ラスタ・ベクタ | 実体を持たない「参照ファイル」（XML） | 結合・仮想処理 |
+| VRT (.vrt) | ラスタ・ベクタ | 実体を持たない「参照ファイル」（中身はテキスト） | 結合・仮想処理 |
 
-使える形式の一覧は JSON で出てきます。`jq` で名前だけ取り出してみましょう。
+!!! info "なぜ FlatGeobuf なのか"
+    - **1ファイルで完結**：Shapefile のように `.shp` `.dbf` `.shx` `.prj` … とファイルが分かれない
+    - **速い**：大きなデータでも読み込みが速く、空間索引（場所で素早く探すための目次）が入っている
+    - **制限が少ない**：属性名の長さや日本語の扱いで困らない
+
+    1つのファイルに入るレイヤは1つだけ、という制限はありますが、この講義の用途では問題になりません。
+
+使える形式の一覧は JSON という形式で出てきます（JSON と `jq` は [5. コマンドの連結](../day2/05-batch.md) で詳しく扱います）。ここでは名前だけ取り出してみましょう。
 
 ```bash
 gdal vector --drivers | jq -r '.[].short_name' | head -20
