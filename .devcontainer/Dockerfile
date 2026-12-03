@@ -2,7 +2,8 @@ FROM ghcr.io/osgeo/gdal:ubuntu-small-3.13.3
 
 # 講義で使う道具
 RUN apt-get update \
- && apt-get install -y --no-install-recommends jq git sudo bash-completion less \
+ && apt-get install -y --no-install-recommends jq git sudo bash-completion less locales \
+ && locale-gen en_US.UTF-8 ja_JP.UTF-8 \
  && rm -rf /var/lib/apt/lists/*
 
 # 一般ユーザー gis を作る（Ubuntu 既定の ubuntu ユーザーがあれば置き換える）
