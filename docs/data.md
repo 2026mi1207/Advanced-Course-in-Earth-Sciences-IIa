@@ -71,7 +71,7 @@ bash scripts/00_get_dem.sh
 このスクリプトは、クラウド上のタイルから **必要な範囲だけ** を切り出して `data/raw/dem/` に保存します（タイル全体はダウンロードしません）。中身は次のようなコマンドです。
 
 ```bash
-gdal raster clip --bbox 133.1,34.4,133.9999,34.9999 \
+gdal raster clip --bbox 133.1,34.4,133.9998,34.9999 \
   /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E133_00_DEM/Copernicus_DSM_COG_10_N34_00_E133_00_DEM.tif \
   data/raw/dem/dem_N34E133.tif
 ```
