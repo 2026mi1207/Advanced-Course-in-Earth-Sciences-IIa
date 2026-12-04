@@ -84,6 +84,26 @@ bash exercise_cli.sh        # ファイルに書いた手順だけで、最初�
     2. 講義のチャット（Teams、Slack など）に貼り付けて送る
     3. 受け取った人は、自分の Codespace で `code partner.sh` と打って新しいファイルを開き、貼り付けて保存
 
+=== "GitHub で渡す（この講義のおすすめ）"
+
+    1. 自分の Codespace で、スクリプトを自分の fork に送る
+
+        ```bash
+        git add exercise_cli.sh
+        git commit -m "倉敷市の切り出しスクリプト"
+        git push
+        ```
+
+    2. 自分の fork のユーザー名を、隣の人に伝える
+    3. 受け取った人は、自分の Codespace で次を実行する（`相手のユーザー名` を書き換える）
+
+        ```bash
+        curl -o partner.sh https://raw.githubusercontent.com/相手のユーザー名/Advanced-Course-in-Earth-Sciences-IIa/main/exercise_cli.sh
+        cat partner.sh
+        ```
+
+    `curl` は、インターネット上のファイルを取ってくるコマンドです。**手順が GitHub 上に公開され、URL 1つで誰でも取り出せる** ことが、「手順を人に渡せる」の一番確実な形です。
+
 === "ファイルで渡す"
 
     1. Codespace のエクスプローラーで `exercise_cli.sh` を右クリック →「ダウンロード」

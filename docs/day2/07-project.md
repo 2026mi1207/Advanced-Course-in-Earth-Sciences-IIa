@@ -9,23 +9,27 @@
 - 他グループが **あなたたちのリポジトリをクローンして実行できる** こと
 - 生成AIの利用は可。ただし、AIが書いたコマンドもスクリプトに保存し、自分たちで実行・確認すること
 
-## 準備：グループのリポジトリを作る
+## 準備：グループのリポジトリを決める
 
-各グループで、講義のリポジトリを元に **自分たちのリポジトリ** を作り、そこで作業します（代表者1人が作り、他のメンバーを招待します）。
+各グループで、**代表者1人の fork** を、グループ共通のリポジトリとして使います。
 
-1. 講義のリポジトリ [https://github.com/Toridai-GIS-Lab/Advanced-Course-in-Earth-Sciences-IIa](https://github.com/Toridai-GIS-Lab/Advanced-Course-in-Earth-Sciences-IIa) を開く
-2. 緑の **「Use this template」** →「Create a new repository」を押す
-3. Owner に自分のアカウントを選び、リポジトリ名（例：`aces-group1`）を付けて作成する
-4. できたリポジトリの「Settings」→「Collaborators」から、グループのメンバーを招待する
-5. 各メンバーが、**グループのリポジトリから** Codespace を作る（[環境構築](../setup.md) と同じ手順）
+1. 代表者は、自分の fork のページで「**Settings**」→「**Collaborators**」→「**Add people**」から、グループのメンバーを招待する
+2. メンバーは、GitHub から届く招待（メール、または GitHub の通知）を承認する
+3. メンバーは、**代表者の fork のページ** から Codespace を作る（[環境構築](../setup.md) の手順3と同じ。ただし自分の fork ではなく、代表者の fork から作る）
+4. 各自の Codespace で、標高データを取得しておく：`bash scripts/00_get_dem.sh`
 
-自分たちのリポジトリから作った Codespace なら、`git push` でそのまま GitHub に記録を送れます。
+代表者の fork から作った Codespace なら、メンバー全員が `git push` で同じリポジトリに記録を送れます。
 
 ```bash
 git add scripts/ README.md
 git commit -m "テーマAの処理フローを追加"
 git push
 ```
+
+!!! warning "同時に同じファイルを直さない"
+    複数人が同じファイルを書き換えて push すると、後から push した人の操作がエラーになります（「先に `git pull` してください」という意味のメッセージが出ます）。
+    - 担当するファイルを分ける（例：Aさんは `scripts/10_slope.sh`、Bさんは `scripts/20_stats.sh`）
+    - push する前に `git pull` して、他の人の変更を取り込む
 
 ## テーマ（1つ選ぶ）
 

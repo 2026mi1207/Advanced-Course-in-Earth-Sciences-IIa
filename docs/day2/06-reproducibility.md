@@ -125,10 +125,13 @@ flowchart LR
 
 ### 基本の流れ
 
+この講義の Codespace は、最初から Git で管理されています（自分の fork のコピーなので）。`git init` は不要です。
+
 ```bash
-git init                                       # このフォルダで Git を使い始める（最初の1回だけ）
-git add README.md scripts/ .gitignore          # 記録する対象に加える
-git commit -m "市町村別標高統計の初版"          # メッセージ付きで記録する
+git status                                     # 何が変わったか・新しいファイルがあるかを確認
+git add exercise_cli.sh                        # 記録する対象に加える
+git commit -m "倉敷市の切り出しスクリプトを追加"  # メッセージ付きで記録する
+git push                                       # 自分の fork（GitHub）に送る
 
 # スクリプトを修正したら
 git diff                                       # 何を変えたか確認
@@ -136,7 +139,10 @@ git commit -am "リサンプリングを cubic に変更"   # 変更を記録す
 git log --oneline                              # 履歴を一覧する
 ```
 
-GitHub に送るには、GitHub 上に自分のリポジトリを作り、`git remote add` で送り先を登録してから `git push` します（7. の演習で扱います）。
+`git push` すると、記録は **自分の fork**（`https://github.com/自分のユーザー名/Advanced-Course-in-Earth-Sciences-IIa`）に送られます。ブラウザで自分の fork を開くと、送ったファイルとコミットの履歴が見られます。講義のリポジトリには影響しません。
+
+!!! note "自分の研究で、新しく Git を始めるとき"
+    講義の外で、自分の研究フォルダを新しく Git で管理するときは、そのフォルダで `git init` を1回実行してから始めます。GitHub に送るには、GitHub 上に空のリポジトリを作り、`git remote add origin リポジトリのURL` で送り先を登録してから `git push` します。
 
 GitHub では、コミットの履歴を一覧で見られます。
 

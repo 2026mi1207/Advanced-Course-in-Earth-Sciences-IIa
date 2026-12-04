@@ -34,20 +34,43 @@ GitHub の個人アカウント（無料プラン）には、毎月 **120コア�
 
 事前に [GitHub](https://github.com/) のアカウントを作り、ログインしておいてください。
 
+この講義では、講義のリポジトリを **fork（フォーク）** して、**自分用のコピー** で作業します。
+
+!!! info "リポジトリと fork"
+    - **リポジトリ**：ファイル一式と、その変更履歴をまとめて保管する場所
+    - **fork**：他の人のリポジトリを、**自分のアカウントにコピー** したもの。自由に書き換えたり、記録（コミット）を送ったり（push）できる。元のリポジトリとのつながりは残るので、講師が資料を直したら、その修正を取り込める
+
+    講義のリポジトリそのものは、受講者は書き換えられません。自分の fork を作ることで、**自分の作業を GitHub に記録として残せる** ようになります。fork した内容は公開されます。
+
 ### 1. 講義のリポジトリを開く
 
 [https://github.com/Toridai-GIS-Lab/Advanced-Course-in-Earth-Sciences-IIa](https://github.com/Toridai-GIS-Lab/Advanced-Course-in-Earth-Sciences-IIa) を開きます。
-**リポジトリ** とは、ファイル一式とその変更履歴をまとめて保管する場所のことです。
 
-### 2. Codespace を作る
+### 2. fork する（最初の1回だけ）
 
-緑の **「<> Code」** ボタンを押し、**「Codespaces」** タブを選び、**「Create codespace on main」** を押します。
+右上の **「Fork」** ボタンを押します。
+
+![Fork ボタン](assets/screenshots/fork_button.png){ loading=lazy }
+
+「Create a new fork」の画面になります。何も変えずに、緑の **「Create fork」** を押します。
+
+![Create a new fork の画面](assets/screenshots/fork_create.png){ loading=lazy }
+
+数秒で、**自分のアカウントの下に** 同じ名前のリポジトリができます。画面左上が `自分のユーザー名 / Advanced-Course-in-Earth-Sciences-IIa` になっていることを確かめてください。
+
+### 3. 自分の fork から Codespace を作る
+
+**自分の fork のページで**、緑の **「<> Code」** ボタンを押し、**「Codespaces」** タブを選び、**「Create codespace on main」** を押します。
 
 ![Code ボタンから Codespaces タブを開いたところ](assets/screenshots/codespaces_create.png){ loading=lazy }
 
-（上の画像は、すでに Codespace を1つ作ってある場合の表示です。作成済みの Codespace が一覧に出ます。初めての場合は、ここに緑の「Create codespace on main」ボタンが表示されます。2つ目を作るときは「＋」を押します。）
+（上の画像は講義のリポジトリで、すでに Codespace を1つ作ってある場合の表示です。初めての場合は、緑の「Create codespace on main」ボタンが表示されます。）
 
-### 3. 起動を待つ
+!!! warning "必ず「自分の fork」から作る"
+    講義のリポジトリ（`Toridai-GIS-Lab/...`）のページから Codespace を作ると、作業はできますが、**自分の記録を GitHub に送れません**。
+    Codespace を作る前に、画面左上が **自分のユーザー名** になっているか確かめましょう。
+
+### 4. 起動を待つ
 
 新しいタブで、ブラウザ版の VS Code が開きます。初回は環境の準備に **数分** かかります。
 
@@ -55,7 +78,7 @@ GitHub の個人アカウント（無料プラン）には、毎月 **120コア�
 
 ![フォルダーの信頼を確認する画面](assets/screenshots/codespace_trust.png){ loading=lazy }
 
-### 4. ターミナルで確認する
+### 5. ターミナルで確認する
 
 画面下部のターミナルに `course $` と表示されたら準備完了です。次のように打って `Enter` を押します。
 
@@ -75,7 +98,7 @@ gdal --version
 
 ターミナルが見当たらないときは、`Ctrl + @`（Mac は `Ctrl + @` または `Cmd + J`）で開けます。
 
-### 5. 標高データを取得する（最初の1回だけ）
+### 6. 標高データを取得する（最初の1回だけ）
 
 ```bash
 bash scripts/00_get_dem.sh
@@ -88,6 +111,21 @@ bash scripts/00_get_dem.sh
 [https://github.com/codespaces](https://github.com/codespaces) を開くと、作成済みの Codespace が一覧で表示されます。名前を押せば、前回の続きから再開できます。**毎回新しく作る必要はありません。**
 
 ![作成済みの Codespace の一覧](assets/screenshots/codespaces_list.png){ loading=lazy }
+
+### 講師が資料を更新したとき
+
+講義の途中で、講師が資料やスクリプトを直すことがあります。その修正は、次の2段階で自分の Codespace に取り込みます。
+
+1. **自分の fork のページ** を開き、ファイル一覧の上にある **「Sync fork」** →「**Update branch**」を押す（講義のリポジトリの修正が、自分の fork に取り込まれる）
+2. Codespace のターミナルで、次を実行する（自分の fork の内容が、Codespace に取り込まれる）
+
+```bash
+git pull
+```
+
+!!! tip "「Sync fork」で衝突と言われたら"
+    講義のリポジトリと同じファイルを自分でも書き換えていると、うまく取り込めないことがあります。困ったら講師に声をかけてください。
+    自分の作業は、講義のファイルを直接書き換えず、**新しいファイル**（例：`exercise_cli.sh`）に書くようにすると、衝突はほとんど起きません。
 
 !!! note "環境そのものも、コードとして残っている"
     この Codespace の中身（GDAL のバージョン、追加のソフトなど）は、リポジトリの `.devcontainer/` フォルダにある設定ファイルで決まっています。
