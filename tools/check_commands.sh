@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 rm -rf data/work data/output
 mkdir -p data/work data/output
-q() { "$@" >/dev/null 2>&1 || { echo "NG: $*"; exit 1; }; echo "OK: ${*:0:90}"; }
+q() { "$@" >/dev/null 2>&1 || { echo "NG: $*"; exit 1; }; echo "OK: $(echo "$*" | cut -c1-80)"; }
 
 # 2-2
 q gdal vector info --summary data/raw/okayama_city.fgb
