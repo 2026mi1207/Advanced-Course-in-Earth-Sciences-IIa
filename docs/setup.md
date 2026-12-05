@@ -106,6 +106,36 @@ bash scripts/00_get_dem.sh
 
 詳しくは [配布データ](data.md) を参照してください。
 
+### 7. 授業開始前の動作確認
+
+ここまでできたら、ターミナルで次の4つを順に実行して、表示を確かめます。
+
+```bash
+pwd
+gdal --version
+gdal vector info --summary data/raw/okayama_city.fgb
+ls data/raw/dem
+```
+
+| コマンド | 期待される表示 |
+|----------|----------------|
+| `pwd` | `/workspaces/Advanced-Course-in-Earth-Sciences-IIa` |
+| `gdal --version` | `GDAL 3.13.3, ...` |
+| `gdal vector info --summary ...` | `1: city (Multi Polygon)` |
+| `ls data/raw/dem` | `dem_N34E133.tif` `dem_N34E134.tif` `dem_N35E133.tif` `dem_N35E134.tif` の4つ |
+
+4つとも期待どおりなら **準備完了** です。どれかが違うときは、授業の前に講師に連絡してください（環境の問題か、操作の問題かを、授業前に切り分けられます）。
+
+### Codespace と自分の PC の間でファイルをやり取りする
+
+QGIS など自分の PC のソフトで結果を見るときは、ファイルをダウンロードします。
+
+```mermaid
+flowchart LR
+  C["Codespace<br>（クラウド）"] -- "エクスプローラーで右クリック<br>→「ダウンロード」" --> P["自分の PC<br>（QGIS で開く）"]
+  P -- "エクスプローラーに<br>ドラッグ＆ドロップ" --> C
+```
+
 ### 2回目以降
 
 [https://github.com/codespaces](https://github.com/codespaces) を開くと、作成済みの Codespace が一覧で表示されます。名前を押せば、前回の続きから再開できます。**毎回新しく作る必要はありません。**

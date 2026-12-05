@@ -77,13 +77,13 @@ gdal vector convert data/work/shp/okayama_city.shp data/work/city_from_shp.fgb
 ERROR 1: ICreateFeature: Mismatched geometry type. Feature geometry type is Multi Polygon, expected layer geometry type is Polygon
 ```
 
-図形の種類を Multi Polygon にそろえてから書き出せば、解決します。
+図形の種類を Multi Polygon にそろえてから書き出せば、解決します。エラーで止まったときに途中までのファイルが残っているので、`--overwrite` を付けて上書きします。
 
 ```bash
 gdal vector pipeline \
   read data/work/shp/okayama_city.shp ! \
   set-geom-type --geometry-type MULTIPOLYGON ! \
-  write data/work/city_from_shp.fgb
+  write --overwrite data/work/city_from_shp.fgb
 ```
 
 `pipeline` と `!` は、2日目の [5. コマンドの連結](../day2/05-batch.md) で詳しく扱います。

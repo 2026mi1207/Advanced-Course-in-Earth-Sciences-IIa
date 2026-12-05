@@ -86,11 +86,13 @@
 |--------------|----------|--------------|
 | 陰影図 | `gdal raster hillshade dem.tif hs.tif` | `gdaldem hillshade dem.tif hs.tif` |
 | 傾斜 | `gdal raster slope dem.tif slope.tif` | `gdaldem slope dem.tif slope.tif` |
-| ラスタ演算 | `gdal raster calc -i A=slope.tif --calc "A > 15" out.tif` | `gdal_calc.py -A slope.tif --calc "A>15" --outfile out.tif` |
-| 再分類 | `gdal raster reclassify -m "[0,15)=1; [15,90]=2; NO_DATA=NO_DATA" in.tif out.tif` | （`gdal_calc.py` で式を書く） |
+| ラスタ演算 | `gdal raster calc -i A=slope.tif --calc "A >= 15" out.tif`（※） | `gdal_calc.py -A slope.tif --calc "A>=15" --outfile out.tif` |
+| 再分類 | `gdal raster reclassify -m "[0,15)=0; [15,90]=1; NO_DATA=NO_DATA" in.tif out.tif` | （`gdal_calc.py` で式を書く） |
 | ゾーン統計 | `gdal raster zonal-stats --zones a.fgb --stat mean dem.tif out.csv` | （従来コマンドには無い） |
 | バッファ | `gdal vector buffer --distance 200 in.fgb out.fgb` | `ogr2ogr -dialect SQLite -sql "SELECT ST_Buffer(geom,200) ..."` |
 | SQLの結果を保存 | `gdal vector sql --dialect SQLite --sql "SELECT ..." in.fgb out.csv` | `ogr2ogr -dialect SQLite -sql "..." out.csv in.fgb` |
+
+※ `gdal raster calc` は、GDAL の作り方（ビルド）によっては使えないことがあります（「muparser」が無いというエラーになる）。値を区分するだけなら、`reclassify` で同じことができます。
 
 ### つなぐ（パイプライン）
 

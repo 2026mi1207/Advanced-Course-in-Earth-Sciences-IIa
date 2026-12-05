@@ -39,14 +39,15 @@ CLIで覚えた GDAL は、そのまま Python や R から使えます。**同�
 === "R"
 
     ```r
+    # 作業フォルダ（リポジトリの場所）に移動してから実行する
     library(terra)          # terra も内部で GDAL を使っている
-    dem <- rast("dem.tif")
+    dem <- rast("data/raw/dem/dem_N34E133.tif")
     dem_6673 <- project(dem, "EPSG:6673", method = "bilinear")
-    writeRaster(dem_6673, "dem_6673.tif")
+    writeRaster(dem_6673, "data/work/dem_terra.tif", overwrite = TRUE)
 
-    # gdal コマンドそのものを R から呼ぶこともできる
-    system2("gdal", c("raster", "reproject", "-d", "EPSG:6673",
-                      "-r", "bilinear", "dem.tif", "dem_6673.tif"))
+    # gdal コマンドそのものを R から呼ぶこともできる（PC に GDAL 3.11 以上が入っている場合）
+    system2("gdal", c("raster", "reproject", "--overwrite", "-d", "EPSG:6673",
+                      "-r", "bilinear", "data/raw/dem/dem_N34E133.tif", "data/work/dem_cli.tif"))
     ```
 
 使い分けの目安：
@@ -75,7 +76,9 @@ flowchart LR
 
 ```bash
 # 例：クラウド上のDEMから、必要な範囲だけ切り出す（ダウンロード不要）
-gdal raster clip --bbox 133.8,34.6,134.0,34.8 \
+# （東端を 134.0 ではなく 133.9998 にしているのは、タイルの範囲が経度134度より
+#   わずかに西で終わるため。詳しくは「配布データ」のページ）
+gdal raster clip --bbox 133.8,34.6,133.9998,34.8 \
   /vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E133_00_DEM/Copernicus_DSM_COG_10_N34_00_E133_00_DEM.tif \
   data/work/okayama_city_dem.tif
 ```

@@ -32,13 +32,15 @@ gdal vector pipeline \
   make-valid ! \
   write --overwrite "$OUT/okayama_landuse.fgb"
 
-# 2. 流域界
+# 2. 流域界（元データには同じ流域番号 33879 が2件あるため、流域番号ごとに1つにまとめる）
 gdal vector pipeline \
   read "$SRC" ! \
   sql --dialect SQLite --output-layer basin --sql "
-    SELECT b.gid AS basin_id, s.n AS mesh_count, ST_Buffer(b.GEOMETRY, 0.000001, 1) AS geom
-    FROM basin b LEFT JOIN (SELECT basinid, COUNT(*) AS n FROM lumesh GROUP BY basinid) s
-      ON b.gid = s.basinid" ! \
+    SELECT b.basin_id, s.n AS mesh_count, b.geom
+    FROM (SELECT gid AS basin_id, ST_Buffer(ST_Union(GEOMETRY), 0.000001, 1) AS geom
+          FROM basin GROUP BY gid) b
+    LEFT JOIN (SELECT basinid, COUNT(*) AS n FROM lumesh GROUP BY basinid) s
+      ON b.basin_id = s.basinid" ! \
   set-geom-type --geometry-type MULTIPOLYGON ! \
   reproject -d "$CRS" ! \
   make-valid ! \

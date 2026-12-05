@@ -24,8 +24,14 @@ echo "$TILES" | while read -r lat lon bbox; do
   [ -z "$lat" ] && continue
   name="Copernicus_DSM_COG_10_${lat}_00_${lon}_00_DEM"
   echo "取得中: ${lat} ${lon}"
-  gdal raster clip --quiet --overwrite --bbox "$bbox" \
-    "$BASE/${name}/${name}.tif" "$OUT/dem_${lat}${lon}.tif"
+  # Copernicus DEM には NoData（データなし）の値が設定されていないため、-9999 を設定しておく
+  # （座標変換や切り抜きで生じる「範囲外」を、標高 0m と区別するため）
+  gdal raster pipeline \
+    read "$BASE/${name}/${name}.tif" ! \
+    clip --bbox "$bbox" ! \
+    edit --nodata -9999 ! \
+    write --quiet --overwrite --of GTiff "$OUT/dem_${lat}${lon}.tif.part"
+  mv "$OUT/dem_${lat}${lon}.tif.part" "$OUT/dem_${lat}${lon}.tif"
 done
 
 ls -l "$OUT"

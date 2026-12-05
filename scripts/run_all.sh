@@ -3,8 +3,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# 標高データが未取得なら取得する（初回のみ。ネットワークが必要）
-if ! ls data/raw/dem/*.tif >/dev/null 2>&1; then
+# 標高データ（4枚）がそろっていて、すべて読めるかを確かめる。足りなければ取得する
+# （1枚でも欠けていると、一部の市町村・流域の統計が nan や不完全な値になるため）
+dem_ok=true
+for t in N34E133 N34E134 N35E133 N35E134; do
+  if ! gdal raster info "data/raw/dem/dem_${t}.tif" >/dev/null 2>&1; then
+    dem_ok=false
+  fi
+done
+if [ "$dem_ok" != true ]; then
   bash scripts/00_get_dem.sh
 fi
 

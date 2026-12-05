@@ -19,7 +19,7 @@ data/
 | ファイル | 内容 | 種類 | 地物数 |
 |----------|------|------|--------|
 | `data/raw/okayama_city.fgb` | 岡山県の市町村 | ベクタ（ポリゴン） | 27 |
-| `data/raw/okayama_basin.fgb` | 流域界 | ベクタ（ポリゴン） | 899 |
+| `data/raw/okayama_basin.fgb` | 流域界 | ベクタ（ポリゴン） | 898 |
 | `data/raw/okayama_river.fgb` | 河川 | ベクタ（ライン） | 899 |
 | `data/raw/okayama_landuse.fgb` | 土地利用（流域×市町村×土地利用の区分ごと） | ベクタ（ポリゴン） | 6,685 |
 | `data/raw/dem/dem_*.tif` | 標高（約30m、4枚のタイル） | ラスタ | — |
@@ -47,6 +47,10 @@ data/
 - 岩崎亘典・稲生圭哉・上田紘司「日本全国河川流域・農業的土地利用データベース（QJRBデータセット）」 [https://doi.org/10.5281/zenodo.24711556](https://doi.org/10.5281/zenodo.24711556)
 
 この講義では、岡山県分（`lrs33.sqlite`）から必要な属性だけを取り出し、FlatGeobuf に変換して配布しています。変換の手順は [`tools/prepare_qjrb.sh`](https://github.com/Toridai-GIS-Lab/Advanced-Course-in-Earth-Sciences-IIa/blob/main/tools/prepare_qjrb.sh) にすべて書いてあります。**配布データ自体も、手順を渡せる形で作っています。**
+
+!!! warning "土地利用・流域・河川には、岡山県外も含まれます"
+    流域は県境で切れないため、`okayama_landuse.fgb` などには、岡山県の河川の流域に含まれる **鳥取県・兵庫県・広島県の一部** も入っています（土地利用6,685地物のうち507地物、16市町村）。
+    岡山県内だけを集計したいときは、市町村コードで絞り込みます：`--where "city_code LIKE '33%'"`（岡山県の市町村コードは33で始まる）
 
 !!! warning "市町村の範囲は近似です"
     `okayama_city.fgb` は、流域データに含まれる100mメッシュを市町村ごとにまとめたものです。流域に含まれない沿岸部などは欠けています。

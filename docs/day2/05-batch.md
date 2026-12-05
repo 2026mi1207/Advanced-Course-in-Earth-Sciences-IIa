@@ -75,7 +75,7 @@ gdal vector info --format json data/work/city_6673.fgb | jq '.layers[0].featureC
 
 ```bash
 # 総社市の標高の統計値だけを取り出す
-gdal raster clip --like data/work/city_6673.fgb --like-where "city_name = '総社市'" \
+gdal raster clip --overwrite --like data/work/city_6673.fgb --like-where "city_name = '総社市'" \
   data/work/dem_6673.tif data/work/dem_soja.tif
 gdal raster info --stats --format json data/work/dem_soja.tif \
   | jq '.bands[0] | {min: .minimum, max: .maximum, mean: .mean}'
@@ -293,13 +293,25 @@ bash scripts/02_stats.sh
 head data/output/elevation_by_city.csv
 ```
 
-`gdal raster zonal-stats` は、**ゾーン**（市町村や流域などの区域）ごとにラスタの値を集計するコマンドです。ループを書かなくても、1行で同じことができます。流域ごと（899流域）の集計も、`--zones` を変えるだけです。
+`gdal raster zonal-stats` は、**ゾーン**（市町村や流域などの区域）ごとにラスタの値を集計するコマンドです。ループを書かなくても、1行で同じことができます。流域ごと（898流域）の集計も、`--zones` を変えるだけです。
+
+!!! example "自分で確かめる（総社市）"
+    方法1と方法2のどちらでも、総社市の平均標高は **約158m** になります。大きく違う値（たとえば100m前後）になったら、どこかで NoData の扱いが崩れています（[3.2 の NoData](../day1/03-processing.md#nodata)）。
 
 !!! question "考えてみよう"
-    方法1と方法2で、結果はわずかに違います。なぜでしょうか？
+    方法1と方法2で、結果はわずかに（1m未満）違います。なぜでしょうか？
     （ヒント：方法1は「切り抜いたラスタ」、方法2は「元のラスタとポリゴン」から計算している。境界のセルの扱いは？）
 
     道具が増えると、同じ問いに複数の解き方が生まれます。**どちらで計算したかが記録に残っていれば**、違いを後から説明できます。
+
+??? example "発展：エラーなく動いた解析を、どう検証するか"
+    NoData を設定していない標高データで同じ計算をすると、総社市の平均標高は約95mになり、方法2（約158m）と大きく食い違います。コマンドはどれもエラーなく終わります。
+
+    1. `data/work/by_city/総社市.tif` と `data/work/city_6673.fgb` を QGIS で重ねて表示する
+    2. 市境の **外側** の画素をクリックして、値を確かめる（NoData 設定ありなら「データなし」、設定なしなら 0）
+    3. NoData の有無で、平均がどう変わるかを比べる
+
+    「エラーが出ない」ことは「結果が正しい」ことを意味しません。**期待される値と照らし合わせる習慣** が、研究では欠かせません。
 
 !!! example "やってみよう"
     平均標高が最も高い市町村を、CSV を目で見て探すのではなく、コマンドで出してみましょう。
