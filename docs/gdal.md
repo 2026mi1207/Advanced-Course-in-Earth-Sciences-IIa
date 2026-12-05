@@ -1,4 +1,4 @@
-# GDAL とは
+# 2-3. GDAL とは
 
 ## 地理空間データの「翻訳機」
 
@@ -37,6 +37,7 @@ flowchart TB
 ```
 
 QGIS でファイルを開くとき、Python や R で地図データを読むとき、裏では GDAL が動いています。
+GDAL 自身も、座標変換には **PROJ**、図形の計算（切り抜きやバッファなど）には **GEOS** という、別のオープンソースのライブラリを使っています。
 この講義では、その GDAL を **コマンドラインから直接** 使います。ここで覚えたことは、QGIS でも Python でも R でも、そのまま役に立ちます。
 
 GDAL は OSGeo（Open Source Geospatial Foundation）が支援するプロジェクトで、世界中の開発者によって 25年以上開発が続けられています。
@@ -109,9 +110,15 @@ gdal  raster  convert  in.tif  out.tif
 | 処理をつなげられる | `pipeline` で、複数の処理を1本にできる（[5. コマンドの連結](day2/05-batch.md)） |
 
 従来のコマンドとの対応は [コマンド早見表](cheatsheet.md) にまとめています。Web で見つけた古い書き方を、新しい書き方に読み替えるときに使ってください。
+GDAL 公式の [新しいコマンドへの移行ガイド](https://gdal.org/en/latest/programs/migration_guide_to_gdal_cli.html)（英語）にも、対応表があります。
+
+## もっと知りたい人へ
+
+- 講演 "GDAL CLI Modernization" の [スライド](https://docs.google.com/presentation/d/1lNxNJmHDI5_8hU_x9poExuoQgFMNxj2vlDJvB_8ytUk/) と [録画](https://www.youtube.com/watch?v=ZKdrYm3TiBU)（英語）：新しいコマンドが作られた理由と使い方を、開発者自身が説明しています
+- [GDAL のコマンド一覧](https://gdal.org/en/latest/programs/index.html)（英語）：従来のコマンドと新しい `gdal` コマンドの説明ページ。各ページに例が豊富にあります
 
 !!! note "新しいコマンドは、まだ「育ち盛り」"
     `gdal` コマンドは現時点で「暫定提供」の扱いで、バージョンが上がるとオプション名が変わることがあります。
     この講義の資料は GDAL 3.13.3 で動作を確認しています。迷ったら、`--help` で確かめるのが一番確実です。
 
-[^1]: Even Rouault, Howard Butler, Daniel Baston "GDAL CLI Modernization"（OSGeo ウェビナー, 2025年6月）。録画：[YouTube](https://www.youtube.com/watch?v=ZKdrYm3TiBU)
+[^1]: Even Rouault, Howard Butler, Daniel Baston "GDAL CLI Modernization"（OSGeo ウェビナー, 2025年6月）。[スライド](https://docs.google.com/presentation/d/1lNxNJmHDI5_8hU_x9poExuoQgFMNxj2vlDJvB_8ytUk/)、[録画（YouTube）](https://www.youtube.com/watch?v=ZKdrYm3TiBU)
