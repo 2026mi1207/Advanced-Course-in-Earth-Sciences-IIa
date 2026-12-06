@@ -1,6 +1,6 @@
 # Advanced Course in Earth Sciences IIa
 
-岡山大学 集中講義「CLIによる空間データ処理」（原案）の講義サイトのソース。
+岡山大学 集中講義「CLIによる空間データ処理」の講義サイトのソース（2026年12月7日・8日）。
 
 公開URL: https://toridai-gis-lab.github.io/Advanced-Course-in-Earth-Sciences-IIa/
 
