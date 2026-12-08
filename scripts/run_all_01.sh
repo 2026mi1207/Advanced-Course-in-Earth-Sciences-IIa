@@ -14,7 +14,6 @@ gdal raster reclassify -m "[0,15)=0; [15,90]=1; NO_DATA=NO_DATA" \
 
 #岡信が追加
 #市町村ごとの平均を出す
-gdal raster zonal-stats --zones data/work/city_6673.fgb --include-field city_name \
-  --stat mean data/work/steep.tif data/output/steep_ratio.csv　　
+gdal raster zonal-stats --zones data/work/city_6673.fgb --include-field city_name --stat mean data/work/steep.tif data/output/steep_ratio.csv　　
 #2列目(平均値)を昇順に並べて上から3つを表示
 sort -t, -k2 -n -r data/output/steep_ratio.csv | head -3
